@@ -1,0 +1,14 @@
+[
+  {
+    "id": "pulse-drive",
+    "title": "Pulse Drive",
+    "artist": "Prototype",
+    "bpm": 128,
+    "audioPath": "audio/pulse-drive.wav",
+    "charts": {
+      "Easy": "charts/pulse-drive-easy.json",
+      "Normal": "charts/pulse-drive-normal.json",
+      "Hard": "charts/pulse-drive-hard.json"
+    }
+  }
+]

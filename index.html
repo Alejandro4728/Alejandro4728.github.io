@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rhythm Game Prototype</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <main id="app"></main>
+    <script>
+      (async () => {
+        const loadScript = (src) =>
+          new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = src;
+            script.async = false;
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error(`Failed to load ${src}`));
+            document.head.appendChild(script);
+          });
+
+        const loadWithFallback = async (localSrc, fallbackSrc) => {
+          try {
+            await loadScript(localSrc);
+          } catch {
+            await loadScript(fallbackSrc);
+          }
+        };
+
+        const loadFromCandidates = async (candidates) => {
+          let lastError = null;
+          for (const candidate of candidates) {
+            try {
+              await loadScript(candidate);
+              return;
+            } catch (err) {
+              lastError = err;
+            }
+          }
+          throw lastError || new Error("No script candidates could be loaded");
+        };
+
+        try {
+          await loadWithFallback(
+            "./vendor/p5/p5.min.js",
+            "https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"
+          );
+          await loadWithFallback(
+            "./vendor/p5/p5.sound.min.js",
+            "https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/addons/p5.sound.min.js"
+          );
+
+          try {
+            await loadScript("https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js");
+          } catch (toneErr) {
+            console.warn("Tone.js unavailable; continuing with p5/Web Audio fallback.", toneErr);
+          }
+
+          await loadFromCandidates([
+            "./src/sketch.js",
+            "./sketch.js",
+            "./web-editor-package/sketch.js"
+          ]);
+        } catch (err) {
+          const app = document.getElementById("app") || document.body;
+          app.innerHTML = `
+            <section style="max-width: 40rem; margin: 4rem auto; padding: 1.5rem; color: #f3f3f3; font-family: Trebuchet MS, Segoe UI, sans-serif; background: rgba(15, 20, 32, 0.9); border: 1px solid #2e3852; border-radius: 12px;">
+              <h1 style="margin: 0 0 0.75rem; font-size: 1.5rem;">Failed to load the game</h1>
+              <p style="margin: 0; line-height: 1.5;">${String(err.message || err)}</p>
+            </section>
+          `;
+        }
+      })();
+    </script>
+  </body>
+</html>
